@@ -282,6 +282,18 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
   .approval-row { grid-template-columns: 1fr; }
   .form-row     { grid-template-columns: 1fr; }
 }
+/* Pengisian laporan ini dihentikan Des 2026 (fitur sosmed dicabut dari
+   Dashboard). App sengaja tidak dimatikan, hanya diberi pemberitahuan,
+   supaya orang yang masih punya tautannya tahu dan tidak mengisi
+   sesuatu yang tidak dibaca siapa pun. */
+.stop-notice {
+  background: #fdf6e8; border: 1px solid var(--gold);
+  border-left: 4px solid var(--amber); border-radius: 0 10px 10px 0;
+  padding: 14px 17px; margin-bottom: 20px;
+}
+.stop-notice b { color: var(--amber); display: block; margin-bottom: 4px; font-size: 14px; }
+.stop-notice p { font-size: 13px; color: var(--text2); line-height: 1.55; margin: 0; }
+.stop-notice a { color: var(--green); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -294,6 +306,15 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
   </div>
 
   <div class="setup-card">
+
+    <div class="stop-notice">
+      <b>⚠️ Laporan ini sudah tidak perlu diisi lagi</b>
+      <p>Sejak Desember 2026 data sosmed tidak lagi ditampilkan di Dashboard BOD, jadi
+        isian di halaman ini berhenti di spreadsheet dan tidak dibaca siapa pun.
+        Halaman dibiarkan terbuka hanya supaya laporan lama tetap bisa dilihat.<br>
+        Yang berlaku sekarang ada di
+        <a href="https://nrnholding.github.io/nrn-panduan/" target="_blank" rel="noopener">Panduan NRN Hub ↗</a>.</p>
+    </div>
     <h2>Buat Laporan Bulanan</h2>
     <p class="desc">Pilih brand → isi KPI tambahan &amp; Insight Akun → upload file Meta (CSV/XLSX, boleh lebih dari satu) → buat laporan.</p>
 
