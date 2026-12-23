@@ -747,7 +747,6 @@ async function handleFiles(fileList) {
   parsedData = out;
   onFileReady(files.map(f => f.name).join(', '), files.length);
 }
-function handleFile(file) { handleFiles([file]); } // kompat drag 1 file
 function onFileReady(name, fileCount) {
   const s = document.getElementById('file-status');
   s.textContent = '✓ Feed siap: ' + (fileCount > 1 ? fileCount + ' file digabung' : name) + ' (' + parsedData.length + ' post)';
@@ -755,60 +754,7 @@ function onFileReady(name, fileCount) {
   checkReady();
 }
 
-// ── Stories file handling ─────────────────────────────────
-function normalizeStories(rows) {
-  return rows.map(row => {
-    const r = {};
-    Object.keys(row).forEach(k => r[k.trim().toLowerCase()] = row[k]);
-    // Meta Stories export columns vary — try common names
-    const reach    = parseInt(r['reach'])    || parseInt(r['impressions']) || 0;
-    const replies  = parseInt(r['replies'])  || 0;
-    const linkClk  = parseInt(r['link clicks']) || parseInt(r['swipe ups']) || parseInt(r['story link clicks']) || 0;
-    const profVisit= parseInt(r['profile visits from story']) || parseInt(r['profile activity']) || 0;
-    return { reach, replies, linkClicks: linkClk, profileVisits: profVisit };
-  }).filter(r => r.reach > 0);
-}
 
-function calcStoryERFromData(stories) {
-  // Story ER% = (replies + link clicks + profile visits) / total reach * 100
-  const totalReach   = stories.reduce((s, r) => s + r.reach, 0);
-  const totalEngaged = stories.reduce((s, r) => s + r.replies + r.linkClicks + r.profileVisits, 0);
-  if (totalReach === 0) return null;
-  return totalEngaged / totalReach; // decimal, e.g. 0.041
-}
-
-function handleStoriesFile(file) {
-  const ext = file.name.split('.').pop().toLowerCase();
-  const onDone = rows => {
-    parsedStories = normalizeStories(rows);
-    storyERCalc   = calcStoryERFromData(parsedStories);
-    const s = document.getElementById('stories-status');
-    s.style.display = 'block';
-    if (storyERCalc !== null) {
-      s.textContent = '✓ Stories siap: ' + parsedStories.length + ' stories — Story ER% = ' + (storyERCalc * 100).toFixed(2) + '%';
-      // Auto-fill kpi_story_er field if visible
-      const el = document.getElementById('kpi_story_er');
-      if (el) {
-        el.value = (storyERCalc * 100).toFixed(2);
-        el.readOnly = true;
-        el.style.background = '#F0FDF4';
-        el.style.borderColor = '#16A34A';
-        el.title = 'Dihitung otomatis dari file Stories';
-        const badge = document.getElementById('story-er-auto-badge');
-        if (badge) badge.style.display = 'inline';
-      }
-    } else {
-      s.textContent = '⚠️ Stories diupload tapi Reach = 0 — Story ER% tidak bisa dihitung.';
-    }
-  };
-  if (ext === 'csv') {
-    Papa.parse(file, { header: true, skipEmptyLines: true, complete: res => onDone(res.data) });
-  } else if (ext === 'xlsx' || ext === 'xls') {
-    const fr = new FileReader();
-    fr.onload = e => { const wb = XLSX.read(e.target.result, { type:'array' }); onDone(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]])); };
-    fr.readAsArrayBuffer(file);
-  }
-}
 function checkReady() {
   const brand    = document.getElementById('sel-brand').value;
   const monthVal = document.getElementById('sel-month').value;
